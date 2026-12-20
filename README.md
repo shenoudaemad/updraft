@@ -1,0 +1,107 @@
+# Updraft
+
+A voice agent that runs on **Windows and Android** from one shared brain, understands **Arabic and English**, and needs **no model, no API key and no internet** to do the things it knows.
+
+Freefall is the open-source alternative to OpenAI Skydive: a Mac-first desktop agent that streams your screen to a model and asks it what to click. Updraft takes a different bet: a small deterministic planner that runs on the device, so a plain "افتح يوتيوب" or "type: on my way" works instantly, offline, on a phone as well as a PC.
+
+```
+updraft/
+├── core/            the brain: Arabic + English command grammar, plans, risk rules
+├── ui/              the whole interface (one page, RTL and LTR)
+├── shell/windows/   Go: local server + Win32 action layer (SendInput, ShellExecute, GDI)
+├── shell/android/   Java: WebView host + AccessibilityService + speech
+├── build/           two build scripts, no Gradle, no Electron
+└── tests/           37 tests over the shared brain
+```
+
+`core/` and `ui/` are the **same files** in both builds. The Windows binary embeds them; the APK ships them as assets. Only the action layer is native.
+
+## What it does today
+
+| | Windows | Android |
+|---|---|---|
+| Open a site or a link | yes | yes |
+| Open an app | yes, by name or Arabic alias | yes, by label |
+| Google / YouTube search | yes | yes |
+| Type text (Arabic included) | yes, `SendInput` with UTF-16 | yes, into the focused field |
+| Press keys | yes | Enter / Back / Home only |
+| Screenshot | yes, saved to `Pictures\Updraft` | yes on Android 11+ |
+| Scroll | yes | yes |
+| Read the screen aloud | no | yes, through the accessibility tree |
+| Tap a control by its label | no | yes |
+| Dial a number, WhatsApp draft | no | yes, never sends by itself |
+| Voice input | through the browser's own speech engine | on-device `SpeechRecognizer` |
+
+Everything in that table is planned by the same code. If a step is not supported on a platform, the brain refuses it before anything runs, and says so.
+
+## Why it is different from Freefall
+
+| | Updraft | Freefall |
+|---|---|---|
+| Platforms | Windows, Android | macOS, Windows and Linux (preview) |
+| Phone | yes, and it can drive other apps | no |
+| Arabic | first-class, RTL interface | English command grammar |
+| A model is required | no: the planner is local and deterministic | yes for anything past its instant commands |
+| Screen leaves the device | never | streamed to the model you choose |
+| Build | one Go binary, one signed APK | Swift app, Python brain |
+
+Updraft is not a screen agent that guesses. It is a small, auditable agent that does a fixed set of things perfectly, in two languages, on the two platforms people actually carry. Anything it cannot do, it says it cannot do.
+
+## Risk rules
+
+- The plan is shown before anything runs.
+- Sending a WhatsApp message or dialling a number asks first. WhatsApp opens a **draft**; Updraft never presses send.
+- Nothing is uploaded. There is no telemetry and no network call except the site you asked it to open.
+
+## Build
+
+### Windows
+
+```bash
+./build/build-windows.sh        # -> dist/updraft.exe  (single file, ~6.5 MB)
+```
+
+Go 1.22 or newer. Cross-compiles from Linux or macOS with `CGO_ENABLED=0`.
+
+### Android
+
+```bash
+export ANDROID_SDK=$HOME/android-sdk    # needs build-tools 34.0.0 + platforms/android-34
+./build/build-android.sh                # -> dist/Updraft-0.1.0.apk (signed)
+```
+
+No Gradle: the script runs `aapt2`, `javac`, `d8`, `zipalign` and `apksigner` directly, which keeps the build a few seconds long and the APK 62 KB.
+
+### Tests
+
+```bash
+node --test tests/core.test.mjs
+```
+
+## Using it on Android
+
+1. Install the APK, open Updraft, allow the microphone.
+2. Settings → Accessibility → **Updraft screen control** → on. This is what lets it read the screen and tap for you.
+3. Say or type a command. Examples: «افتح يوتيوب»، «دوّر على الطقس في اسكندرية»، «دوس على كلمة موافق»، «اقرأ الشاشة»، «اكتب: جاي بعد ساعة».
+
+## الأوامر بالعربي
+
+| تقول | يعمل |
+|---|---|
+| افتح يوتيوب / افتح github.com | يفتح اللينك |
+| افتح كروم | يفتح التطبيق |
+| دوّر على … / ابحث عن … | بحث جوجل |
+| شغل أغنية … على يوتيوب | بحث يوتيوب |
+| اكتب: … | يكتب النص في المكان المفتوح |
+| دوس انتر / دوس كنترول+C | ضغط أزرار |
+| خد سكرين شوت | يصوّر الشاشة |
+| انزل تحت / اطلع فوق | تمرير |
+| كلم 01012345678 | لوحة الاتصال (بعد تأكيد) |
+| ابعت واتساب لـ 0101… النص | مسودة واتساب (بعد تأكيد، مش بيبعت لوحده) |
+| دوس على كلمة … | يضغط على العنصر (أندرويد) |
+| اقرأ الشاشة | يقرأ اللي على الشاشة (أندرويد) |
+| مساعدة | يعرض اللي يعرفه |
+
+## License
+
+MIT. See [LICENSE](LICENSE).

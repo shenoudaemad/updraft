@@ -1,0 +1,10 @@
+# build output
+dist/
+build/.android/
+build/updraft-release.jks
+shell/windows/webroot/
+shell/windows/placeholder.txt
+
+# local
+node_modules/
+.DS_Store

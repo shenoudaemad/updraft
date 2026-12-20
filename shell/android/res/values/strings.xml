@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Updraft</string>
+    <string name="a11y_label">Updraft screen control</string>
+    <string name="a11y_description">Lets Updraft read what is on your screen and tap or type for you when you ask. Nothing is sent anywhere.</string>
+</resources>

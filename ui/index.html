@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Updraft</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" dir="rtl">
+
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 6c6 7 12 12 12 20a12 12 0 0 1-24 0c0-8 6-13 12-20z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M24 16v14M19 25l5 5 5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brandtext">
+        <h1>Updraft</h1>
+        <p id="tagline">وكيل صوتي بيفهمك وبيتصرف على جهازك</p>
+      </div>
+    </div>
+    <div class="topright">
+      <button id="langbtn" class="ghost" title="اللغة">EN</button>
+      <span id="platform" class="pill">…</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="composer">
+      <div class="inputrow">
+        <button id="mic" class="mic" title="تكلم">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <input id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="اكتب أمر…">
+        <button id="run" class="primary">نفّذ</button>
+      </div>
+      <div id="hint" class="hint">مثال: افتح يوتيوب • دوّر على الطقس • اكتب: جاي بعد ساعة</div>
+    </section>
+
+    <section id="preview" class="card hidden">
+      <div class="cardhead">
+        <span id="pvtitle">الخطة</span>
+        <span id="pvintent" class="tag"></span>
+      </div>
+      <ol id="pvsteps" class="steps"></ol>
+      <div id="pvconfirm" class="confirm hidden">
+        <p id="pvreason"></p>
+        <div class="row">
+          <button id="yes" class="primary">نفّذ</button>
+          <button id="no" class="ghost">إلغاء</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardhead"><span>اللي حصل</span><button id="clear" class="ghost small">مسح</button></div>
+      <ul id="log" class="log"></ul>
+      <p id="empty" class="muted">لسه مفيش أوامر.</p>
+    </section>
+
+    <section class="chips" id="chips"></section>
+  </main>
+
+  <footer>
+    <span id="foot">يعمل بدون مفتاح API · مفيش حاجة بتطلع من جهازك</span>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+<script src="core/updraft-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

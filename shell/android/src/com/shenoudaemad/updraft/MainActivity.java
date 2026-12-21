@@ -83,14 +83,22 @@ public class MainActivity extends Activity {
                 sendVoice("", false, "no permission");
                 return;
             }
-            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                sendVoice("", false, "no recognizer");
+            // On-device recognition only: nothing about the voice leaves the
+            // phone. If the phone has no on-device recogniser, say so instead
+            // of quietly falling back to a cloud service.
+            if (android.os.Build.VERSION.SDK_INT < 31) {
+                sendVoice("", true, "needs Android 12");
                 return;
             }
             if (recognizer != null) {
                 recognizer.destroy();
             }
-            recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            try {
+                recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+            } catch (Exception e) {
+                sendVoice("", true, "no on-device recognizer");
+                return;
+            }
             final Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar".equals(lang) ? "ar-EG" : "en-US");

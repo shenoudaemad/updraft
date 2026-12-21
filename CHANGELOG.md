@@ -19,5 +19,8 @@ First release. One shared brain, two shells.
 
 **Shared**
 - 30+ bilingual commands, 37 tests.
+- Voice input is Android-only and on-device only. The Windows build types.
+  The browser's Web Speech API (which uploads audio to a vendor) is not used,
+  and Android never falls back to the cloud recogniser.
 - Plan preview before execution; confirmation for messages and calls.
 - No model, no API key, no telemetry.

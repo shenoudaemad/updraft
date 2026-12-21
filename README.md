@@ -1,6 +1,6 @@
 # Updraft
 
-A voice agent that runs on **Windows and Android** from one shared brain, understands **Arabic and English**, and needs **no model, no API key and no internet** to do the things it knows.
+A voice agent that runs on **Windows and Android** from one shared brain and understands **Arabic and English**. The planner and the typing run on the device: no model, no API key, no telemetry.
 
 Freefall is the open-source alternative to OpenAI Skydive: a Mac-first desktop agent that streams your screen to a model and asks it what to click. Updraft takes a different bet: a small deterministic planner that runs on the device, so a plain "افتح يوتيوب" or "type: on my way" works instantly, offline, on a phone as well as a PC.
 
@@ -30,7 +30,7 @@ updraft/
 | Read the screen aloud | no | yes, through the accessibility tree |
 | Tap a control by its label | no | yes |
 | Dial a number, WhatsApp draft | no | yes, never sends by itself |
-| Voice input | through the browser's own speech engine | on-device `SpeechRecognizer` |
+| Voice input | none in this build: type the command | on-device `SpeechRecognizer` only (Android 12+, Arabic pack installed) |
 
 Everything in that table is planned by the same code. If a step is not supported on a platform, the brain refuses it before anything runs, and says so.
 
@@ -42,10 +42,17 @@ Everything in that table is planned by the same code. If a step is not supported
 | Phone | yes, and it can drive other apps | no |
 | Arabic | first-class, RTL interface | English command grammar |
 | A model is required | no: the planner is local and deterministic | yes for anything past its instant commands |
-| Screen leaves the device | never | streamed to the model you choose |
+| Screen and voice leave the device | never | screen streamed to the model you choose |
 | Build | one Go binary, one signed APK | Swift app, Python brain |
 
 Updraft is not a screen agent that guesses. It is a small, auditable agent that does a fixed set of things perfectly, in two languages, on the two platforms people actually carry. Anything it cannot do, it says it cannot do.
+
+## What leaves your device
+
+- The planner, the grammar and the typing are local. There is no telemetry and no analytics.
+- **Voice on Android** goes through the phone's **on-device** recogniser only. If the phone has no on-device recogniser (Android 12+ with the Arabic language pack), Updraft says so and does not fall back to a cloud recogniser. The older `SpeechRecognizer` API and the browser's Web Speech API both upload audio to a vendor, so this build uses neither.
+- **The Windows build has no microphone input at all.** You type the command. That is a deliberate limit, not an oversight.
+- The only network traffic is the page or app you asked it to open.
 
 ## Risk rules
 
@@ -81,7 +88,7 @@ node --test tests/core.test.mjs
 ## Using it on Android
 
 1. Install the APK, open Updraft, allow the microphone.
-2. Settings → Accessibility → **Updraft screen control** → on. This is what lets it read the screen and tap for you.
+2. Optional: Settings → Accessibility → **Updraft screen control** → on. This lets Updraft read what is on your screen and tap or type in other apps when you ask it to. It is off until you turn it on, it only acts on your spoken or typed command, and you can switch it off at any time.
 3. Say or type a command. Examples: «افتح يوتيوب»، «دوّر على الطقس في اسكندرية»، «دوس على كلمة موافق»، «اقرأ الشاشة»، «اكتب: جاي بعد ساعة».
 
 ## الأوامر بالعربي

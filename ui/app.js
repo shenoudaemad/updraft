@@ -14,11 +14,12 @@
       listening: 'بسمعك… اتكلم', thinking: 'بشتغل…',
       preview: 'معاينة', done: 'تم', failed: 'فشل', canceled: 'اتلغى',
       confirmYes: 'نفّذ', confirmNo: 'إلغاء',
-      foot: 'يعمل بدون مفتاح API · مفيش حاجة بتطلع من جهازك',
+      foot: 'المخطِّط والكتابة على جهازك · مفيش تيليمتري',
       demo: 'وضع المعاينة (من غير تنفيذ)',
       win: 'ويندوز', and: 'أندرويد', web: 'معاينة',
       unsupported: 'الأمر ده مش مدعوم على الجهاز ده',
-      voiceNo: 'الصوت مش متاح هنا، اكتب الأمر',
+      voiceNo: 'التعرف على الصوت على الجهاز مش متاح (محتاج أندرويد 12+ وموديل اللغة العربي متحمّل). اكتب الأمر بدل كده.',
+      voiceWin: 'الصوت على أندرويد بس (تعرف على الجهاز). هنا اكتب الأمر.',
       hint: 'مثال: افتح يوتيوب • دوّر على الطقس • اكتب: جاي بعد ساعة'
     },
     en: {
@@ -29,11 +30,12 @@
       listening: 'Listening… speak', thinking: 'Working…',
       preview: 'preview', done: 'done', failed: 'failed', canceled: 'cancelled',
       confirmYes: 'Run it', confirmNo: 'Cancel',
-      foot: 'No API key · nothing leaves your device',
+      foot: 'The planner and typing stay on your device · no telemetry',
       demo: 'Preview mode (nothing is executed)',
       win: 'Windows', and: 'Android', web: 'preview',
       unsupported: 'That action is not supported on this device',
-      voiceNo: 'Voice is not available here, type instead',
+      voiceNo: 'On-device speech is not available here (needs Android 12+ with the Arabic language pack). Type the command instead.',
+      voiceWin: 'Voice is Android-only (on-device recognition). Type the command here.',
       hint: 'Try: open youtube · search for train times · type: on my way'
     }
   };
@@ -253,7 +255,6 @@
 
   /* ---------------- voice ---------------- */
 
-  var recog = null;
   var listening = false;
 
   function setListening(on) {
@@ -262,28 +263,13 @@
     if (on) toast(t('listening'));
   }
 
+  // Voice is Android only, and only through the phone's on-device recogniser.
+  // The browser's speech API uploads audio to a vendor service, so this build
+  // never uses it, on any platform.
   function startVoice() {
-    if (state.native === 'android') {
-      setListening(true);
-      window.UpdraftNative.startVoice(state.lang);
-      return;
-    }
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast(t('voiceNo')); return; }
-    if (listening && recog) { recog.stop(); return; }
-    recog = new SR();
-    recog.lang = state.lang === 'ar' ? 'ar-EG' : 'en-US';
-    recog.interimResults = false;
-    recog.maxAlternatives = 1;
-    recog.onresult = function (e) {
-      var text = e.results[0][0].transcript;
-      $('cmd').value = text;
-      submit(text);
-    };
-    recog.onerror = function () { setListening(false); toast(t('voiceNo')); };
-    recog.onend = function () { setListening(false); };
+    if (state.native !== 'android') { toast(t('voiceWin')); return; }
     setListening(true);
-    recog.start();
+    window.UpdraftNative.startVoice(state.lang);
   }
 
   // Called by the Android shell when speech recognition finishes.

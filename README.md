@@ -16,6 +16,23 @@ updraft/
 
 `core/` and `ui/` are the **same files** in both builds. The Windows binary embeds them; the APK ships them as assets. Only the action layer is native.
 
+## Screenshots
+
+All three are the real UI (`ui/index.html` + `core/updraft-core.js`) running in Chrome,
+typing into the command box and pressing Run.
+
+**1. An Arabic command typed in the RTL interface.**
+
+![updraft command box with an Arabic command](assets/updraft-command.png)
+
+**2. Pressing Run: the shared brain turns "شغّل أغنية فيروز على يوتيوب" into a YouTube search.**
+
+![updraft plan for an Arabic command](assets/updraft-plan.png)
+
+**3. The same build in English.**
+
+![updraft English interface](assets/updraft-english.png)
+
 ## What it does today
 
 | | Windows | Android |

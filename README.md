@@ -2,7 +2,7 @@
 
 A voice agent that runs on **Windows and Android** from one shared brain and understands **Arabic and English**. The planner and the typing run on the device: no model, no API key, no telemetry.
 
-Freefall is the open-source alternative to OpenAI Skydive: a Mac-first desktop agent that streams your screen to a model and asks it what to click. Updraft takes a different bet: a small deterministic planner that runs on the device, so a plain "افتح يوتيوب" or "type: on my way" works instantly, offline, on a phone as well as a PC.
+Updraft competes with the voice-command layers that ship inside the operating systems themselves - Windows Voice Access and Google Voice Access. Both are closed source and exist only on their own platform. Updraft takes a different bet: one small deterministic planner that runs on the device, understands Arabic and English, and works offline, so a plain "افتح يوتيوب" or "type: on my way" works on a phone as well as a PC.
 
 ```
 updraft/
